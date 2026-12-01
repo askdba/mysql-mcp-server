@@ -649,6 +649,21 @@ So that MySQL (the guard, `performance_schema`, the slow log, the process list) 
 
 Labels are informational: the guard decides who is an MCP session from privileges, never from labels.
 
+### In-server MCP endpoint (component_mcp, MySQL 26.10)
+
+On MySQL 26.10, MCP can be served by `mysqld` itself, with no mysql-mcp-server process: `component_mcp` from [askdba/mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) is an MCP Streamable HTTP endpoint inside the server. It runs each tool call as the MySQL account the bearer token maps to (`component_mcp_guard` enforces its policy when that account holds `MCP_USER`, as the image's `MYSQL_MCP_USER` does), and serves 20 of this server's tools with the same names and arguments (catalog tools, `run_query`, `ping`, `server_info`); most return the SQL tool pack's rows rather than this server's result objects. The quickest way to try it is the `mysql-mcp:26.10` image:
+
+```sh
+TOKEN=$(openssl rand -hex 32)
+docker run -d -p 33480:33480 -e MYSQL_ROOT_PASSWORD=secret -e MYSQL_DATABASE=shop \
+  -e MYSQL_MCP_USER=mcp -e MYSQL_MCP_PASSWORD=mcp-secret -e MYSQL_MCP_HTTP_TOKEN="$TOKEN" \
+  ghcr.io/askdba/mysql-mcp:26.10
+# MCP clients: https://<host>:33480/mcp with "Authorization: Bearer $TOKEN"
+# (HTTPS with the server's own, self-signed certificate unless you supply one)
+```
+
+Use this server instead when you need MySQL 8.0, 8.4 or 9.7, MariaDB or a managed cloud service (which cannot load components), stdio transport, several connections, or the tools the endpoint does not have (`explain_query`, the audit and diagnostic tools, `process_list`, vector search). See [docs/MCP_COMPONENTS.md](https://github.com/askdba/mysql-mcp-components/blob/main/docs/MCP_COMPONENTS.md) for its settings and security model, and [RFC 0001](docs/rfc/0001-mysql-component-architecture.md) for the design.
+
 ## MCP Tools
 
 ### list_databases
