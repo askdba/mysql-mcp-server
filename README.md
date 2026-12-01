@@ -651,7 +651,7 @@ Labels are informational: the guard decides who is an MCP session from privilege
 
 ### In-server MCP endpoint (component_mcp, MySQL 26.10)
 
-On MySQL 26.10, MCP can be served by `mysqld` itself, with no mysql-mcp-server process: `component_mcp` from [askdba/mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) is an MCP Streamable HTTP endpoint inside the server. It runs each tool call as the MySQL account the bearer token maps to, under `component_mcp_guard`, and serves 20 of this server's tools with the same names and arguments (catalog tools, `run_query`, `ping`, `server_info`); most return the SQL tool pack's rows rather than this server's result objects. The quickest way to try it is the `mysql-mcp:26.10` image:
+On MySQL 26.10, MCP can be served by `mysqld` itself, with no mysql-mcp-server process: `component_mcp` from [askdba/mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) is an MCP Streamable HTTP endpoint inside the server. It runs each tool call as the MySQL account the bearer token maps to (`component_mcp_guard` enforces its policy when that account holds `MCP_USER`, as the image's `MYSQL_MCP_USER` does), and serves 20 of this server's tools with the same names and arguments (catalog tools, `run_query`, `ping`, `server_info`); most return the SQL tool pack's rows rather than this server's result objects. The quickest way to try it is the `mysql-mcp:26.10` image:
 
 ```sh
 TOKEN=$(openssl rand -hex 32)
