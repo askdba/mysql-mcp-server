@@ -365,7 +365,7 @@ MyVector already proves the build model on this host:
 | MySQL 8.4 LTS | ✅ | ✅ | ✅ | ❌ |
 | MySQL 9.7 LTS | ✅ | ✅ | ✅ primary | ❌ |
 | MySQL 26.7 | ✅ | ✅ | ✅ | ❌ (no MRS component, no `account_locked` check) |
-| MySQL 26.10+ | ✅ | ✅ | ✅ | 🧪 → ✅ after go/no-go |
+| MySQL 26.10+ | ✅ | ✅ | ✅ | ✅ (go/no-go met 2026-11-17; released in [askdba/mysql-mcp-components v1.0.0-rc.1](https://github.com/askdba/mysql-mcp-components/releases/tag/v1.0.0-rc.1)) |
 | Percona Server 8.4 / 9.x | ✅ | ✅ | 🟡 best effort | ❌ |
 | MariaDB | ✅ | 🟡 adapted | ❌ | ❌ |
 | Managed cloud | ✅ | 🟡 if routines allowed | ❌ | ❌ |
