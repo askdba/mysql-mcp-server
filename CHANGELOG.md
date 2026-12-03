@@ -7,6 +7,10 @@ Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.9.0-rc.3] - 2026-12-03
+
+Third release candidate for v1.9.0 (#142, #174): the MySQL-native work of [RFC 0001](docs/rfc/0001-mysql-component-architecture.md) on the server side (the `mysql_mcp` SQL tool pack, `component_mcp_guard` support, labels for the server side), and fixes since rc.2. The server components themselves are released separately, in [askdba/mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) (`v1.0.0-rc.2`).
+
 ### Added
 
 - **Labels for the server side** (Phase 3 of [RFC 0001](docs/rfc/0001-mysql-component-architecture.md)).
