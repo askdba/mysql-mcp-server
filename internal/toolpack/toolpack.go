@@ -27,7 +27,7 @@ const SupportedMajor = 1
 
 // SourceRef identifies the commit the files in sql/ were copied from (copies made before the
 // move name an askdba/myvector commit; later ones, askdba/mysql-mcp-components).
-const SourceRef = "askdba/myvector@09122e068483418ad9e79fe5c4f7dbf8f431b836 (sql/mcp/)"
+const SourceRef = "askdba/mysql-mcp-components@2b37f347ffd1b6498c923ef691a3d5273a5ac5c3 (v1.0.0-rc.2, sql/mcp/)"
 
 //go:embed sql/mysql_mcp.sql
 var installSQL string
