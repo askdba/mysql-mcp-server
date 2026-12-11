@@ -9,7 +9,7 @@ import (
 
 // guardParitySource is the file testdata/guard-parity.tsv is copied from (now maintained in
 // askdba/mysql-mcp-components). Do not edit the copy; change it there and copy it over.
-const guardParitySource = "askdba/mysql-mcp-components@2b37f34 (v1.0.0-rc.2, sql/mcp/guard-parity.tsv)"
+const guardParitySource = "askdba/mysql-mcp-components@524bd36 (v1.0.0, sql/mcp/guard-parity.tsv)"
 
 // TestGuardParity checks the go column of the table shared with component_mcp_guard
 // (RFC 0001 §5.2 item 7): for each statement, the verdict of the run_query validator.
