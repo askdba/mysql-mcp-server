@@ -15,13 +15,13 @@ General availability release (#142): MCP over Streamable HTTP, and the server si
 
 - **MCP Streamable HTTP transport** (`MYSQL_MCP_TRANSPORT=http`, rc.1, hardened in rc.2): remote MCP clients at `/mcp`, loopback by default. Any other address requires a bearer token and TLS; `MYSQL_MCP_HTTP_ALLOW_INSECURE=1` waives TLS (not the token) for a server behind a TLS-terminating proxy. Also CORS and DNS-rebinding protection, per-session connections, stateless mode, rate limiting and graceful shutdown.
 - **MySQL-native mode** (rc.3):
-  - **The `mysql_mcp` SQL tool pack:** `mysql-mcp-server install-schema` installs it; 18 catalog tools then call it, with the same results (one known difference: `show_create_table` on a view in the connection's default database names the view's schema in pack mode). It is maintained in [askdba/mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) (v1.0.0) and vendored in `internal/toolpack`.
+  - **The `mysql_mcp` SQL tool pack:** `mysql-mcp-server install-schema` installs it. A connection detects it when it opens (connections opened before the install keep their own SQL), and 18 catalog tools then call it, with the same results (one known difference: `show_create_table` on a view in the connection's default database names the view's schema in pack mode). `MYSQL_MCP_TOOL_PACK=off` turns it off. It is maintained in [askdba/mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) (v1.0.0) and vendored in `internal/toolpack`.
   - **`component_mcp_guard` support:** refusals name the `mcp.*` setting and say why; `server_info` reports the guard and the tool pack.
   - **Labels for the server side:** connection attributes and `/* mcp:tool=<name> req=<id> */` statement labels, so MySQL can attribute statements to tool calls (`MYSQL_MCP_STATEMENT_LABELS=0` turns them off).
 
 ### Changed
 
-- **Catalog results are fully ordered** (rc.3): `list_views`, `list_triggers`, `list_procedures`, `list_functions`, `list_partitions`, `foreign_keys`, `search_schema` and `vector_info` had no `ORDER BY`.
+- **Eight catalog tools order their results** (rc.3): `list_views`, `list_triggers`, `list_procedures`, `list_functions`, `list_partitions`, `foreign_keys`, `search_schema` and `vector_info` had no `ORDER BY`.
 
 ### Fixed
 
