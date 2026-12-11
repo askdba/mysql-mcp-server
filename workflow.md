@@ -56,16 +56,19 @@ Optional locally: `golangci-lint run --timeout=5m` if you have it installed (sam
 
 ## Open backlog snapshot
 
-**Snapshot date: 2026-10-18** (refreshed after the v1.8.0 release; open issues unchanged since 2026-04-05). Regenerate with `gh issue list --state open` (or the GitHub UI). This table is a **working snapshot** for agents and contributors, not an automated export.
+**Snapshot date: 2026-12-11** (refreshed after the v1.9.0 release). Regenerate with `gh issue list --state open` (or the GitHub UI). This table is a **working snapshot** for agents and contributors, not an automated export.
 
 | # | Title |
 |---|--------|
+| 156 | explain_query returns an empty plan on MySQL 9.7 |
+| 151 | daemon: hand the preflight listener to the child instead of rebinding |
 | 103 | Feature: write_query tool with explicit confirmation for INSERT/UPDATE/DELETE |
 | 80 | [Feature]: Natural Language to SQL tool (ask_nl_sql) |
 | 64 | Add support for local LLMs (Ollama, LM Studio, llama.cpp) |
 | 24 | Add TiDB compatibility support |
 
 **Recently delivered:**
+- **v1.9.0** (2026-12-11): MCP over Streamable HTTP (#140, PR **#141**) and the server side of MySQL-native MCP from [RFC 0001](docs/rfc/0001-mysql-component-architecture.md): the `mysql_mcp` tool pack, `component_mcp_guard` support and statement labels (#142, #174). The MySQL components are released separately as [askdba/mysql-mcp-components v1.0.0](https://github.com/askdba/mysql-mcp-components/releases/tag/v1.0.0).
 - **v1.8.0** (2026-10-17): Go 1.26 and dependency security updates (37 → 0 reachable vulnerabilities); CI for MySQL 8.0/8.4/9.7/26.7 and MariaDB 11.4/12.3 with Sakila; RC tags kept out of the Homebrew tap (PR **#133**). Since then: govulncheck blocking on every release target (PR **#134**), releases no longer push to `main` (PR **#135**), and **QA Summary** is a required check on `main`.
 - **v1.7.1** (2026-06-05): `MYSQL_MCP_ALLOW_SYSTEM_SCHEMAS` opt-in and MCP query-optimization resources (PR **#132**); reliability, schema tools, column masking and prompt workflows (PR **#131**).
 - **v1.7.0** (2026-04-19): #128 (CI/release hardening, PR **#129**); #106 (`add_connection`, PR **#127**); #104 (richer EXPLAIN, PR **#126**); earlier: #102 (metrics HTTP sidecar), #117 (column masking), #119 (`schema_diff`), #120 (`search_schema`), #110 / #111 / #121 (retries, pagination, pool ping) via PRs **#122**–**#124**.
