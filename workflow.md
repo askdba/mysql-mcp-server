@@ -60,6 +60,8 @@ Optional locally: `golangci-lint run --timeout=5m` if you have it installed (sam
 
 | # | Title |
 |---|--------|
+| 174 | RFC 0001 final cutover: components v1.0.0, then v1.9.0 (closes with the RFC 0001 status update) |
+| 142 | Release v1.9.0 (released 2026-12-11; closes with the RFC 0001 status update) |
 | 156 | explain_query returns an empty plan on MySQL 9.7 |
 | 151 | daemon: hand the preflight listener to the child instead of rebinding |
 | 103 | Feature: write_query tool with explicit confirmation for INSERT/UPDATE/DELETE |
