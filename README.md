@@ -12,6 +12,8 @@ A fast, read-only MySQL Server for the Model Context Protocol (MCP) written in G
 
 This project exposes safe MySQL introspection tools to Claude Desktop via MCP. Claude can explore databases, describe schemas, and execute controlled read-only SQL queries — ideal for secure development assistance, debugging, analytics, and schema documentation.
 
+> **MCP inside MySQL:** the companion project [mysql-mcp-components](https://github.com/askdba/mysql-mcp-components) enforces MCP policy inside `mysqld` (MySQL 8.4, 9.7, 26.10) and, on 26.10, serves MCP from MySQL itself. This server works with or without it; see [MySQL-native mode](#mysql-native-mode-the-sql-tool-pack).
+
 ## Features
 
 - Fully read-only (blocks all non-SELECT/SHOW/DESCRIBE/EXPLAIN)
