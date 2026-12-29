@@ -298,7 +298,7 @@ func newMCPHTTPServer(server *mcp.Server, c *config.Config, rl *api.RateLimiter,
 }
 
 // startMCPHTTPServer serves MCP over Streamable HTTP until SIGINT/SIGTERM.
-func startMCPHTTPServer(server *mcp.Server, c *config.Config, tokenCardEnabled bool) {
+func startMCPHTTPServer(server *mcp.Server, c *config.Config, tokenCardEnabled bool, ln net.Listener) {
 	var rateLimiter *api.RateLimiter
 	if c.RateLimitEnabled {
 		rateLimiter = api.NewRateLimiter(c.RateLimitRPS, c.RateLimitBurst)
@@ -329,7 +329,7 @@ func startMCPHTTPServer(server *mcp.Server, c *config.Config, tokenCardEnabled b
 		"version":   Version,
 	})
 
-	if err := serveUntilSignal(srv, c.MCPHTTPTLSCert, c.MCPHTTPTLSKey); err != nil {
+	if err := serveUntilSignal(srv, c.MCPHTTPTLSCert, c.MCPHTTPTLSKey, ln); err != nil {
 		log.Fatalf("MCP %v", err)
 	}
 }

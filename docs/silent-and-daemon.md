@@ -28,8 +28,9 @@ Structured (JSON) logging is unaffected by `--silent` for the **level** of messa
 
 When `--daemon` (or `-d`) is set on **Unix**:
 
-- The process **forks** a child that runs the server.
-- The **parent** exits immediately (exit code 0).
+- Before forking, the parent checks the TLS key pair and **binds** the HTTP listen address.
+- The process **forks** a child that runs the server, and **passes the bound listener to it** (file descriptor 3 via `ExtraFiles`, marked by `MYSQL_MCP_DAEMON_LISTENER_FD`). The child serves on that listener instead of binding the port again, so no other process can take the port in between.
+- The **parent** closes its copy of the listener and exits (exit code 0). It only reports a startup failure itself (non-zero exit) when the preflight check or starting the child fails.
 - The **child** runs in a new session (detached from the terminal) and continues with the same configuration.
 
 Daemon mode is intended for **HTTP REST API mode** (`MYSQL_MCP_HTTP=1`). Using it with stdio MCP is possible but less common (the child would read from stdin and write to stdout with no terminal).

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strconv"
@@ -697,7 +698,7 @@ func httpLogger(method, path string, status int, duration time.Duration) {
 }
 
 // startHTTPServer starts the REST API server with graceful shutdown support.
-func startHTTPServer(port int, vectorMode bool, tokenCardEnabled bool) {
+func startHTTPServer(port int, vectorMode bool, tokenCardEnabled bool, ln net.Listener) {
 	mux := http.NewServeMux()
 
 	// Create rate limiter if enabled
@@ -814,7 +815,7 @@ func startHTTPServer(port int, vectorMode bool, tokenCardEnabled bool) {
 		})
 	}
 
-	if err := serveUntilSignal(server, "", ""); err != nil {
+	if err := serveUntilSignal(server, "", "", ln); err != nil {
 		log.Fatal(err)
 	}
 

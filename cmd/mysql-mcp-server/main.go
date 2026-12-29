@@ -193,13 +193,20 @@ func main() {
 			os.Exit(1)
 		}
 		// The detached child's output is discarded, so fail here, in the foreground, on
-		// what the child would otherwise hit silently (TLS key pair, busy port).
-		if err := preflightHTTPListener(cfg); err != nil {
+		// what the child would otherwise hit silently (TLS key pair, busy port). Keep the
+		// listener open and hand it to the child so it never rebinds the port.
+		ln, err := preflightListener(cfg)
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
-		maybeDaemonize(parsed)
+		maybeDaemonize(parsed, ln)
+		// Platforms without fork (Windows) continue in this process.
+		_ = ln.Close()
 	}
+
+	// A --daemon child inherits the listener its parent bound; nil binds as usual.
+	daemonListener := inheritedDaemonListener()
 
 	// Set convenience aliases
 	maxRows = cfg.MaxRows
@@ -293,13 +300,13 @@ func main() {
 
 	// If HTTP mode is enabled, start REST API server instead of MCP
 	if cfg.HTTPMode {
-		startHTTPServer(cfg.HTTPPort, cfg.VectorMode, tokenCard)
+		startHTTPServer(cfg.HTTPPort, cfg.VectorMode, tokenCard, daemonListener)
 		return
 	}
 
 	// ---- MCP over Streamable HTTP (MYSQL_MCP_TRANSPORT=http) ----
 	if cfg.Transport == config.TransportHTTP {
-		startMCPHTTPServer(buildMCPServer(), cfg, tokenCard)
+		startMCPHTTPServer(buildMCPServer(), cfg, tokenCard, daemonListener)
 		return
 	}
 
