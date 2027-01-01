@@ -7,6 +7,10 @@ Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- **Guard refusals are explained for `component_mcp_guard` 1.1.0 as well.** [mysql-mcp-components v1.1.0](https://github.com/askdba/mysql-mcp-components/releases/tag/v1.1.0) refuses more under the same `mcp.*` setting names, and the error names only the setting. The hint a tool call returns now says what each setting can stand for: `mcp.read_only` also `LOAD_FILE()`; `mcp.deny_system_schemas` also `performance_schema` outside `global_status`, `global_variables` and `mcp_tool_calls`, and every statement while `sys` or `performance_schema` is the default schema; `mcp.max_execution_time_ms` also a `SET` of a variable with a non-ASCII name, and a statement refused because the cancellation of an earlier one arrived late, which is safe to retry. The four settings whose checks read the statement text also say that a 1.1.0 guard refuses, under the first of them that is on, a connection whose character set is not utf8mb4 (a DSN with `charset=latin1`, for example, has every statement refused under `mcp.read_only`) and a statement over 1 MiB. What only a 1.1.0 guard refuses is marked as such, so the hints hold for a 1.0.0 guard too. Only the text changes: detection and `_meta["mysql-mcp-server/guard"]` are as before.
+
 ## [1.9.0] - 2026-12-11
 
 General availability release (#142): MCP over Streamable HTTP, and the server side of MySQL-native MCP ([RFC 0001](docs/rfc/0001-mysql-component-architecture.md)). It promotes rc.3 unchanged, except that the vendored tool pack now names its v1.0.0 source (the same SQL). Tested on MySQL 8.0, 8.4, 9.7, 26.10 and MariaDB 11.4, 12.3. The release candidates' sections below have the full details.
