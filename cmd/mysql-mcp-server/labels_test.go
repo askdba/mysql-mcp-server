@@ -6,6 +6,7 @@ import (
 	"database/sql/driver"
 	"errors"
 	"fmt"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -154,6 +155,74 @@ func TestExplainGuardRefusal(t *testing.T) {
 		if r.Content[0].(*mcp.TextContent).Text != msg || r.Meta != nil {
 			t.Errorf("changed a non-guard error: %q", r.Content[0].(*mcp.TextContent).Text)
 		}
+	}
+}
+
+// Every setting the guard names has a hint, and each hint says what the setting can stand
+// for with a guard of 1.0.0 and with a later one (mysql-mcp-components 1.1.0 refuses more
+// under the same names; the error does not say which guard it is).
+func TestGuardHints(t *testing.T) {
+	want := map[string][]string{
+		"mcp.read_only": {"MCP sessions may only read on this server", "guard 1.1.0+ also refuses LOAD_FILE()",
+			"other than utf8mb4 or utf8", "stored routine or prepared statement", "created again under utf8mb4", "1 MiB"},
+		"mcp.deny_system_schemas": {"MCP sessions may not read the mysql and sys schemas on this server",
+			"guard 1.1.0+ also refuses performance_schema", "global_status, global_variables and mcp_tool_calls",
+			"default schema", "every statement but USE and SELECT DATABASE()", "utf8mb4", "1 MiB"},
+		"mcp.allowed_schemas": {"this schema is outside the ones MCP sessions may access on this server",
+			"utf8mb4", "1 MiB"},
+		"mcp.enabled": {"MCP access is switched off on this server"},
+		"mcp.max_execution_time_ms": {"MCP sessions may not raise the statement time limit on this server",
+			"SET or a SET_VAR hint", "Another possible cause with guard 1.1.0+", "in that case this statement did not run and is safe to retry",
+			"utf8mb4", "1 MiB"},
+		"mcp_guard": {"the server could not track this MCP session"},
+	}
+	if len(guardHints) != len(want) {
+		t.Errorf("guardHints has %d settings, the test knows %d", len(guardHints), len(want))
+	}
+	for setting, parts := range want {
+		hint := guardHints[setting]
+		for _, part := range parts {
+			if !strings.Contains(hint, part) {
+				t.Errorf("hint for %s lacks %q: %q", setting, part, hint)
+			}
+		}
+		// The text-check note belongs to the four settings whose checks read the statement
+		// text, and to no other.
+		textCheck := setting != "mcp.enabled" && setting != "mcp_guard"
+		if got := strings.HasSuffix(hint, guardTextCheckNote); got != textCheck {
+			t.Errorf("hint for %s: text-check note present = %v, want %v", setting, got, textCheck)
+		}
+		// What a tool user sees: the hint, then the server's error, and the setting in _meta.
+		hit := &guardHit{}
+		hit.note(guardRefusal(setting))
+		serverErr := "Error 1290 (HY000): The MySQL server is running with the " + setting +
+			" option so it cannot execute this statement"
+		r := &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: serverErr}}}
+		explainGuardRefusal(r, hit)
+		wantText := "Refused by the server's MCP guard (component_mcp_guard, " + setting + "): " + hint +
+			". Ask the database administrator if this is needed. Server error: " + serverErr
+		if got := r.Content[0].(*mcp.TextContent).Text; got != wantText {
+			t.Errorf("%s: text = %q, want %q", setting, got, wantText)
+		}
+		if r.Meta[guardMetaKey] != setting {
+			t.Errorf("%s: _meta = %v", setting, r.Meta)
+		}
+	}
+}
+
+// The README quotes the start of a refusal; it has to be what the server returns.
+func TestGuardHintReadmeQuote(t *testing.T) {
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Skipf("README.md not readable: %v", err)
+	}
+	const quote = "Refused by the server's MCP guard (component_mcp_guard, mcp.read_only): MCP sessions may only read on this server; "
+	if !strings.Contains(string(readme), strings.TrimSuffix(quote, " ")) {
+		t.Errorf("README.md does not quote the refusal as %q", quote)
+	}
+	got := "Refused by the server's MCP guard (component_mcp_guard, mcp.read_only): " + guardHints["mcp.read_only"]
+	if !strings.HasPrefix(got, quote) {
+		t.Errorf("the quote %q is not how the refusal starts: %q", quote, got)
 	}
 }
 
