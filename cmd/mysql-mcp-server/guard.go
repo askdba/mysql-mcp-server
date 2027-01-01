@@ -70,13 +70,20 @@ func guardHitFrom(ctx context.Context) *guardHit {
 }
 
 // guardTextCheckNote is added to the hint of the four settings whose checks read the
-// statement text. A guard of 1.1.0 or later first requires that text to be utf8mb4 and at
-// most 1 MiB, and refuses one that is not under the first of these settings that is on
-// (mcp.read_only, mcp.deny_system_schemas, mcp.allowed_schemas, mcp.max_execution_time_ms),
-// whatever the statement does. The error names only the setting: the reason is in the
+// statement text. A guard of 1.1.0 or later first requires that text to be lexed by the
+// server the way the guard reads it, and to be at most 1 MiB. It refuses, under the first
+// of these settings that is on (mcp.read_only, mcp.deny_system_schemas,
+// mcp.allowed_schemas, mcp.max_execution_time_ms) and whatever the statement does: a
+// statement the client sends under a character set other than utf8mb4 or utf8 (utf8mb3);
+// non-ASCII text of a stored routine or a prepared statement that runs under another
+// character set (a routine runs under the one it was created with, so this happens on a
+// utf8mb4 connection too, and the remedy is to create it again under utf8mb4); and a
+// statement longer than 1 MiB. The error names only the setting: the reason is in the
 // MySQL error log, and the server cannot tell the guard's version from the error, so a
 // hint names every reason the setting can stand for.
-const guardTextCheckNote = " (guard 1.1.0+ also refuses under this setting: a connection character set other than utf8mb4, a statement over 1 MiB)"
+const guardTextCheckNote = " (guard 1.1.0+ also refuses under this setting: a connection character set other than utf8mb4 or utf8; " +
+	"non-ASCII text in a stored routine or prepared statement that runs under another character set, " +
+	"until the routine, or the mysql_mcp tool pack, is created again under utf8mb4; a statement over 1 MiB)"
 
 // guardHints explains each setting in the words of a tool user. Each one holds for a
 // guard of 1.0.0 and for later ones: what only a later guard refuses is marked as such.
@@ -85,15 +92,18 @@ var guardHints = map[string]string{
 		guardTextCheckNote,
 	"mcp.deny_system_schemas": "MCP sessions may not read the mysql and sys schemas on this server; " +
 		"guard 1.1.0+ also refuses performance_schema (except global_status, global_variables and " +
-		"mcp_tool_calls) and every statement while sys or performance_schema is the default schema" +
-		guardTextCheckNote,
+		"mcp_tool_calls) and, while sys or performance_schema is the default schema, every statement " +
+		"but USE and SELECT DATABASE()" + guardTextCheckNote,
 	"mcp.allowed_schemas": "this schema is outside the ones MCP sessions may access on this server" +
 		guardTextCheckNote,
 	"mcp.enabled": "MCP access is switched off on this server",
+	// The late cancellation is one possible cause among the others, and only that one is
+	// cured by a retry: a statement refused for its character set or size fails again.
 	"mcp.max_execution_time_ms": "MCP sessions may not raise the statement time limit on this server " +
-		"(guard 1.1.0+: nor SET a variable with a non-ASCII name). If this statement set no variable, " +
-		"the cancellation of an earlier statement that ran past the limit reached this session late: " +
-		"this statement did not run and is safe to retry" + guardTextCheckNote,
+		"(guard 1.1.0+: nor name a variable in non-ASCII letters in SET or a SET_VAR hint). " +
+		"Another possible cause with guard 1.1.0+: the cancellation of an earlier statement that ran past the limit " +
+		"reached this session late; in that case this statement did not run and is safe to retry" +
+		guardTextCheckNote,
 	"mcp_guard": "the server could not track this MCP session",
 }
 

@@ -164,15 +164,16 @@ func TestExplainGuardRefusal(t *testing.T) {
 func TestGuardHints(t *testing.T) {
 	want := map[string][]string{
 		"mcp.read_only": {"MCP sessions may only read on this server", "guard 1.1.0+ also refuses LOAD_FILE()",
-			"utf8mb4", "1 MiB"},
+			"other than utf8mb4 or utf8", "stored routine or prepared statement", "created again under utf8mb4", "1 MiB"},
 		"mcp.deny_system_schemas": {"MCP sessions may not read the mysql and sys schemas on this server",
 			"guard 1.1.0+ also refuses performance_schema", "global_status, global_variables and mcp_tool_calls",
-			"default schema", "utf8mb4", "1 MiB"},
+			"default schema", "every statement but USE and SELECT DATABASE()", "utf8mb4", "1 MiB"},
 		"mcp.allowed_schemas": {"this schema is outside the ones MCP sessions may access on this server",
 			"utf8mb4", "1 MiB"},
 		"mcp.enabled": {"MCP access is switched off on this server"},
 		"mcp.max_execution_time_ms": {"MCP sessions may not raise the statement time limit on this server",
-			"non-ASCII name", "did not run and is safe to retry", "utf8mb4", "1 MiB"},
+			"SET or a SET_VAR hint", "Another possible cause with guard 1.1.0+", "in that case this statement did not run and is safe to retry",
+			"utf8mb4", "1 MiB"},
 		"mcp_guard": {"the server could not track this MCP session"},
 	}
 	if len(guardHints) != len(want) {
